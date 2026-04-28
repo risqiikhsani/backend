@@ -1,19 +1,31 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Simple FastAPI backend for Render deployment"
+description = "Simple FastAPI backend deployable to Render"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.115.0",
     "uvicorn[standard]>=0.32.0",
     "python-dotenv>=1.0.0",
+    "pydantic-settings>=2.0.0",
     "openai>=1.0.0",
     "google-genai>=1.0.0",
-    "pydantic>=2.0.0",
+    "pytest>=9.0.3",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: marks tests as integration tests (require live API keys, skipped by default)"
+]
+testpaths = ["tests"]
+# Exclude integration tests from normal runs; run them explicitly:
+#   pytest tests/integration/ -v
+addopts = "--ignore=tests/integration"

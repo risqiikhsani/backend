@@ -39,6 +39,40 @@ class ChatCompletionRequest(BaseModel):
     stream: bool | None = False
 
 
+@app.get("/v1/models", dependencies=[Depends(verify_api_key)])
+async def list_models():
+    models = []
+
+    if openai_client:
+        try:
+            openai_models = openai_client.models.list()
+            for m in openai_models:
+                models.append({
+                    "id": f"openai/{m.id}",
+                    "provider": "openai",
+                    "object": "model",
+                })
+        except Exception:
+            pass
+
+    if google_client:
+        try:
+            google_models = google_client.models.list()
+            for m in google_models:
+                models.append({
+                    "id": f"google/{m.name.removeprefix('models/')}",
+                    "provider": "google",
+                    "object": "model",
+                })
+        except Exception:
+            pass
+
+    return {
+        "object": "list",
+        "data": models,
+    }
+
+
 @app.post("/v1/chat/completions", dependencies=[Depends(verify_api_key)])
 async def chat_completions(payload: ChatCompletionRequest):
     model = payload.model.lower()
@@ -50,7 +84,7 @@ async def chat_completions(payload: ChatCompletionRequest):
     else:
         raise HTTPException(
             status_code=400,
-            detail="Model must be prefixed with 'openai/' or 'google/' (e.g., openai/gpt-4o, google/gemini-2.0-flash)",
+            detail="Model must be prefixed with 'openai/' or 'google/' (e.g., openai/gpt-4o, google/gemini-2.5-flash-lite)",
         )
 
 
