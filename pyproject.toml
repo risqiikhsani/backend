@@ -5,8 +5,9 @@ description = "Simple FastAPI backend for Render deployment"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi>=0.115.0",
+    "fastapi[standard]>=0.115.0",
     "uvicorn[standard]>=0.32.0",
+    "python-dotenv>=1.0.0",
 ]
 
 [project.optional-dependencies]
